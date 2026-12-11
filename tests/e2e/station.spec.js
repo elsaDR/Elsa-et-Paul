@@ -24,3 +24,19 @@ test("signale une erreur sur une trame mal formée", async ({ page }) => {
   await expect(page.locator("#feedback")).toContainText("Erreur :");
   await expect(page.locator("#telemetry-rows tr")).toHaveCount(0);
 });
+
+test("rejette une trame tronquée sans champ TEMP ou BAT", async ({ page }) => {
+  await page.goto("/");
+
+  await page.fill("#telemetry-input", "SAT1|BAT:80|MODE:NOMINAL");
+  await page.click('button[type="submit"]');
+
+  await expect(page.locator("#feedback")).toContainText("Erreur :");
+  await expect(page.locator("#telemetry-rows tr")).toHaveCount(0);
+
+  await page.fill("#telemetry-input", "SAT1|TEMP:22|MODE:NOMINAL");
+  await page.click('button[type="submit"]');
+
+  await expect(page.locator("#feedback")).toContainText("Erreur :");
+  await expect(page.locator("#telemetry-rows tr")).toHaveCount(0);
+});

@@ -1,3 +1,12 @@
+function parseRequiredNumber(fields, key) {
+  const raw = fields[key];
+  if (raw === undefined || raw.trim() === "") {
+    return null;
+  }
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : null;
+}
+
 /**
  * Parse une ligne de télémétrie simplifiée au format :
  * - v1 : "SAT1|BAT:78|TEMP:24|MODE:NOMINAL"
@@ -29,13 +38,17 @@ export function parseTelemetryFrame(rawLine) {
     fields[key] = value;
   }
 
-  const battery = Number(fields.BAT);
-  const temp = Number(fields.TEMP);
+  const battery = parseRequiredNumber(fields, "BAT");
+  if (battery === null) {
+    return { valid: false, error: "Champ BAT manquant ou invalide" };
+  }
 
-  // Piège intentionnel : si TEMP est absent (trame tronquée), Number(undefined) -> NaN,
-  // mais on ne bloque pas l'archivage ni l'alerte correctement.
-  const alert =
-    Number.isNaN(battery) || battery < 20 || Number.isNaN(temp) || temp > 45;
+  const temp = parseRequiredNumber(fields, "TEMP");
+  if (temp === null) {
+    return { valid: false, error: "Champ TEMP manquant ou invalide" };
+  }
+
+  const alert = battery < 20 || temp > 45;
 
   return {
     valid: true,

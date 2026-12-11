@@ -35,3 +35,35 @@ test("rejette une trame sans |", () => {
   const res = parseTelemetryFrame("FOO");
   assert.equal(res.valid, false);
 });
+
+test("rejette une trame v1 tronquée sans champ TEMP", () => {
+  const res = parseTelemetryFrame("SAT1|BAT:80|MODE:NOMINAL");
+  assert.equal(res.valid, false);
+});
+
+test("rejette une trame v1 tronquée sans champ BAT", () => {
+  const res = parseTelemetryFrame("SAT1|TEMP:21|MODE:NOMINAL");
+  assert.equal(res.valid, false);
+});
+
+test("rejette une trame v2 tronquée sans champ TEMP ou BAT", () => {
+  assert.equal(
+    parseTelemetryFrame("V2|SAT1|BAT:64|SOLAR:1|MODE:PAYLOAD").valid,
+    false
+  );
+  assert.equal(
+    parseTelemetryFrame("V2|SAT1|TEMP:28|SOLAR:1|MODE:PAYLOAD").valid,
+    false
+  );
+});
+
+test("rejette une trame avec BAT ou TEMP vide ou non numérique", () => {
+  assert.equal(
+    parseTelemetryFrame("SAT1|BAT:|TEMP:21|MODE:NOMINAL").valid,
+    false
+  );
+  assert.equal(
+    parseTelemetryFrame("SAT1|BAT:80|TEMP:abc|MODE:NOMINAL").valid,
+    false
+  );
+});
