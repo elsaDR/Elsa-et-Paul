@@ -52,38 +52,6 @@ jobs:
           path: playwright-report/
           retention-days: 7
 
-  update-coverage-badge:
-    needs: test-and-verify
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - name: Récupérer le dépôt sur main
-        uses: actions/checkout@v7
-        with:
-          ref: main
-
-      - name: Récupérer le badge de couverture généré
-        uses: actions/download-artifact@v8
-        with:
-          name: coverage-badge
-          path: .github/badges
-
-      - name: Actualiser le badge dans le dépôt si modifié
-        run: |
-          if git diff --quiet -- .github/badges/coverage.svg && [ -z "$(git status --porcelain -- .github/badges/coverage.svg)" ]; then
-            echo "Badge de couverture inchangé, aucun commit nécessaire."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .github/badges/coverage.svg
-          git commit -m "chore(ci): actualiser le badge de couverture [skip ci]"
-          git pull --rebase origin main
-          git push
-
   package-pages:
     needs: test-and-verify
     runs-on: ubuntu-latest
